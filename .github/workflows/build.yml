@@ -13,9 +13,9 @@ jobs:
         run: |
           apt-get update && apt-get install -y wget unzip
           wget -q https://github.com -O bt.zip
-          unzip -q bt.zip -d bt && cp bt/linux-x86_64/bannertool /usr/local/bin/ && chmod +x /usr/local/bin/bannertool
+          unzip -q bt.zip -d bt && find bt -name "bannertool" -type f -exec cp {} /usr/local/bin/ \; && chmod +x /usr/local/bin/bannertool
           wget -q https://github.com -O mr.zip
-          unzip -q mr.zip -d mr && cp mr/makerom /usr/local/bin/ && chmod +x /usr/local/bin/makerom
+          unzip -q mr.zip -d mr && find mr -name "makerom" -type f -exec cp {} /usr/local/bin/ \; && chmod +x /usr/local/bin/makerom
           make
       - name: Upload files
         uses: actions/upload-artifact@v4
