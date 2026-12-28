@@ -1,0 +1,27 @@
+name: Build GitHub3DS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools and build
+        run: |
+          apt-get update && apt-get install -y wget unzip
+          wget -q https://github.com -O bt.zip
+          unzip -q bt.zip -d bt && cp bt/linux-x86_64/bannertool /usr/local/bin/ && chmod +x /usr/local/bin/bannertool
+          wget -q https://github.com -O mr.zip
+          unzip -q mr.zip -d mr && cp mr/makerom /usr/local/bin/ && chmod +x /usr/local/bin/makerom
+          make
+      - name: Upload files
+        uses: actions/upload-artifact@v4
+        with:
+          name: GitHub3DS-Build
+          path: |
+            *.3dsx
+            *.cia
+            output/**
