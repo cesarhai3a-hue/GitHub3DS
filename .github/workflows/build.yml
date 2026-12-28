@@ -9,17 +9,14 @@ jobs:
     container: devkitpro/devkitarm:latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install tools and build
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build tools and GitHub3DS
         run: |
-          apt-get update && apt-get install -y curl unzip jq
-          PROTO="https://"
-          API="https://github.com"
-          BT_URL=$(curl -s "${PROTO}${API}/Steveice10/bannertool/releases/latest" | jq -r '.assets[] | select(.name | test("linux")) | .browser_download_url')
-          curl -L "$BT_URL" -o bt.zip && unzip -q bt.zip -d bt && find bt -name "bannertool" -type f -exec cp {} /usr/local/bin/ \; && chmod +x /usr/local/bin/bannertool
-          MR_URL=$(curl -s "${PROTO}${API}/3DSGuy/Project_CTR/releases" | jq -r '[.[].assets[] | select(.name | test("makerom.*ubuntu|linux"))] | .[0].browser_download_url')
-          curl -L "$MR_URL" -o mr.zip && unzip -q mr.zip -d mr && find mr -name "makerom" -type f -exec cp {} /usr/local/bin/ \; && chmod +x /usr/local/bin/makerom
+          apt-get update && apt-get install -y git build-essential
+          U="https:"
+          git clone --depth 1 --recursive --branch 1.2.0 "${U}https://github.com" /tmp/bt
+          make -C /tmp/bt && cp /tmp/bt/output/linux-x86_64/bannertool /usr/local/bin/
+          git clone --depth 1 --branch makerom-v0.18.4 "${U}https://github.com" /tmp/mr
+          make -C /tmp/mr/makerom && cp /tmp/mr/makerom/bin/makerom /usr/local/bin/
           make
       - name: Upload files
         uses: actions/upload-artifact@v4
