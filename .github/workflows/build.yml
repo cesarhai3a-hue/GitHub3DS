@@ -10,11 +10,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install tools and build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           apt-get update && apt-get install -y curl unzip jq
-          BT_URL=$(curl -s https://github.com | jq -r '.assets[] | select(.name | test("linux")) | .browser_download_url')
+          PROTO="https://"
+          API="https://github.com"
+          BT_URL=$(curl -s "${PROTO}${API}/Steveice10/bannertool/releases/latest" | jq -r '.assets[] | select(.name | test("linux")) | .browser_download_url')
           curl -L "$BT_URL" -o bt.zip && unzip -q bt.zip -d bt && find bt -name "bannertool" -type f -exec cp {} /usr/local/bin/ \; && chmod +x /usr/local/bin/bannertool
-          MR_URL=$(curl -s https://github.com | jq -r '[.[].assets[] | select(.name | test("makerom.*linux|ubuntu"))] | .[0].browser_download_url')
+          MR_URL=$(curl -s "${PROTO}${API}/3DSGuy/Project_CTR/releases" | jq -r '[.[].assets[] | select(.name | test("makerom.*ubuntu|linux"))] | .[0].browser_download_url')
           curl -L "$MR_URL" -o mr.zip && unzip -q mr.zip -d mr && find mr -name "makerom" -type f -exec cp {} /usr/local/bin/ \; && chmod +x /usr/local/bin/makerom
           make
       - name: Upload files
